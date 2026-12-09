@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Workspace Automation",
+    "description": "Return to the DSH window when a session ends, and an opt-in bedtime power action (shutdown, restart, sleep, hibernate, lock or display off) once the machine goes idle."
+  }
+}
