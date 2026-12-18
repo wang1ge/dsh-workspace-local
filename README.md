@@ -1,5 +1,8 @@
 # dsh-workspace-local
 
+[![CI](https://github.com/wang1ge/dsh-workspace-local/actions/workflows/ci.yml/badge.svg)](https://github.com/wang1ge/dsh-workspace-local/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 DSH 插件：给「人在白班、机器上夜班」的工作流补两块能力。两项功能各自独立开关，页面在侧栏「工作台」。
 
 ## 安装
@@ -21,7 +24,7 @@ dsh plugin --profile web add github:wang1ge/dsh-workspace-local
 ```
 
 - 也接受完整地址：`https://github.com/wang1ge/dsh-workspace-local`、`git+https://github.com/wang1ge/dsh-workspace-local.git`。
-- 要固定到某个分支 / 标签 / 提交，按 pnpm 的写法加 `#<ref>`，例如 `github:wang1ge/dsh-workspace-local#v1.0.0`。
+- 要固定到某个分支 / 标签 / 提交，按 pnpm 的写法加 `#<ref>`，例如 `github:wang1ge/dsh-workspace-local#v1.0.1`。
 - 首次安装需要能访问 github.com；网络不通时插件页会提示「无法访问 GitHub」并给出「改用国内镜像」，也可以走下面的本地方式。
 - 安装成功后默认启用；如果侧栏没有出现「工作台」，重启一次 DSH。
 

@@ -1,6 +1,6 @@
 {
   "name": "dsh-workspace-local",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Workspace enhancements for DeepSeek Harness: return to the DSH window when a session ends, and an optional bedtime power action (shutdown, restart, sleep, hibernate or lock) after the machine goes idle. 会话结束唤回窗口、睡前电源动作。",
   "type": "module",
   "main": "index.js",
@@ -23,7 +23,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test"
   },
   "keywords": [
     "deepseek-harness",
@@ -47,6 +47,9 @@
   "engines": {
     "node": ">=22.19.0"
   },
+  "os": [
+    "win32"
+  ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

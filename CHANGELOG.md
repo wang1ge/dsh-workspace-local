@@ -2,6 +2,14 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.1 — 2026-12-18
+
+修公开发布后暴露的三处粗糙点，功能与 1.0.0 一致：
+
+- CI：测试命令从 `node --test test/` 改成 `node --test`。前者在当前 Node 上会把目录当成单个测试文件，1 秒内 `test failed` 退出，GitHub Actions 两个矩阵 job 全红。
+- CI：`actions/checkout` / `actions/setup-node` 升到 v5，消掉 Node 20 弃用警告。
+- 包元数据：补 `"os": ["win32"]`，非 Windows 平台上安装时直接报平台不匹配，而不是装完才发现唤窗和电源动作不可用。
+
 ## 1.0.0 — 2026-12-09
 
 首个公开发布版本，重点是把插件做成可以直接从 GitHub 安装的形态：

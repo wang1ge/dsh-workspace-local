@@ -44,6 +44,24 @@ test('package.json parses without a BOM and declares the bundle', () => {
   }
 });
 
+test('package.json pins the platform, the test command and the release', () => {
+  const { value } = readJson('package.json');
+
+  // The host half takes over focus and drives Win32 power APIs; refusing to install
+  // elsewhere beats installing a plugin that silently does nothing.
+  assert.deepEqual(value.os, ['win32'], 'the plugin is Windows-only');
+
+  // `node --test test/` hands Node a directory and fails on current versions with
+  // "test at test:1:1 ... test failed"; bare `node --test` discovers test/*.test.js.
+  assert.equal(value.scripts.test, 'node --test');
+
+  const changelog = readUtf8('CHANGELOG.md');
+  assert.ok(
+    changelog.includes(`## ${value.version} — `),
+    'the newest CHANGELOG entry matches the package version'
+  );
+});
+
 test('package.json exports every entry the Host resolves', () => {
   const { value } = readJson('package.json');
   assert.equal(value.exports['.'], './index.js');
