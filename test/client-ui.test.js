@@ -401,7 +401,11 @@ test('registers a sidebar row and a main page under one panel id', () => {
 test('page survives the first paint and the snapshot render (hook order regression)', async () => {
   const boot = bootClient()
   const first = boot.runtime.commit(boot.runtime.React.createElement(boot.main.component, {}))
-  assert.ok(flatten(first).text.join('|').includes('…'), 'empty state shows a placeholder')
+  // The first paint is a skeleton (not a blank page): it must already show the
+  // panel heading so a slow snapshot does not read as "the plugin broke".
+  const firstText = flatten(first).text.join('|')
+  assert.ok(firstText.includes('工作台') || firstText.includes('Workspace'), 'empty state shows the heading')
+  assert.ok(firstText.length > 0, 'empty state renders something')
 
   await flush()
   const second = boot.runtime.commit(boot.runtime.React.createElement(boot.main.component, {}))
@@ -1012,5 +1016,68 @@ test('the Chinese countdown keeps the duration before the action', async () => {
   // "1:00 后关机", never "关机 后1:00"
   assert.match(text, /\d+:\d{2}\s*后关机/, 'duration first, then the action')
   assert.doesNotMatch(text, /关机\s*后\s*\d+:\d{2}/)
+  boot.runtime.unmount()
+})
+
+test('the summary strip reports the wake, the watch and the last event', async () => {
+  const boot = bootClient()
+  boot.runtime.commit(boot.runtime.React.createElement(boot.main.component, {}))
+  await flush()
+  const tree = boot.runtime.commit(boot.runtime.React.createElement(boot.main.component, {}))
+  const text = flatten(tree).text.join('|')
+  assert.ok(/Wake|唤窗/.test(text), 'the wake tile renders')
+  assert.ok(/Watch|守夜/.test(text), 'the watch tile renders')
+  assert.ok(/(Last event|最近事件)/.test(text), 'the last-event tile renders')
+  boot.runtime.unmount()
+})
+
+test('arming the watch asks first and respects a "no"', async () => {
+  const boot = bootClient({ snapshot: { watchdog: { armed: false, phase: 'disabled', idleSince: null, snoozeUntil: null } } })
+  const dock = dockEntry(boot)
+  boot.runtime.commit(boot.runtime.React.createElement(dock.component, {}))
+  await flush()
+  let tree = boot.runtime.commit(boot.runtime.React.createElement(dock.component, {}))
+  const asked = []
+  globalThis.window.confirm = message => { asked.push(message); return false }
+  try {
+    const armNow = () => buttonWithText(tree, /Arm now|现在布防/)[0]
+    const first = armNow()
+    assert.ok(first, 'the arm button renders for an unarmed watchdog')
+    first.props.onClick()
+    await flush()
+    assert.equal(asked.length, 1, 'the user is asked once')
+    assert.match(asked[0], /dry run|演练/, 'the prompt says whether it is a dry run')
+    assert.ok(!boot.requests.some(request => request.body?.action?.type === 'armShutdown'), 'a "no" posts nothing')
+
+    globalThis.window.confirm = () => true
+    tree = boot.runtime.commit(boot.runtime.React.createElement(dock.component, {}))
+    armNow().props.onClick()
+    await flush()
+    assert.ok(boot.requests.some(request => request.body?.action?.type === 'armShutdown'), 'a "yes" arms it')
+  } finally {
+    delete globalThis.window.confirm
+  }
+  boot.runtime.unmount()
+})
+
+test('the event log can hide the healthy lines', async () => {
+  const boot = bootClient({
+    snapshot: {
+      log: [
+        { at: Date.parse('2026-11-14T23:01:00+08:00'), event: 'wake-failed', detail: 'cloaked' },
+        { at: Date.parse('2026-11-14T23:00:00+08:00'), event: 'woke-dsh', detail: 'native' },
+      ],
+    },
+  })
+  boot.runtime.commit(boot.runtime.React.createElement(boot.main.component, {}))
+  await flush()
+  const tree = boot.runtime.commit(boot.runtime.React.createElement(boot.main.component, {}))
+  assert.ok(flatten(tree).text.join('|').includes('woke-dsh'), 'healthy line shows by default')
+  buttonWithText(tree, /^(Problems only|只看问题)$/)[0].props.onClick()
+  await flush()
+  const filtered = boot.runtime.commit(boot.runtime.React.createElement(boot.main.component, {}))
+  const text = flatten(filtered).text.join('|')
+  assert.ok(text.includes('wake-failed'), 'the problem line survives the filter')
+  assert.ok(!text.includes('woke-dsh'), 'the healthy line is hidden')
   boot.runtime.unmount()
 })

@@ -1,0 +1,11 @@
+# awesome-dsh-plugin 收录条目草稿
+# 提交方式：fork awesome-dsh-plugin/awesome-dsh-plugin，
+# 把本文件内容放进 data/plugins/wang1ge__dsh-workspace-local.yml，提 PR。
+# 一个 PR 最多 3 条；提交前在 GitHub 仓库 About 里加上 dsh-plugin topic。
+
+url: https://github.com/wang1ge/dsh-workspace-local
+name: wang1ge/dsh-workspace-local
+category: workflow
+description:
+  en: Brings the DSH window back to the front when a turn ends or when the agent asks a question or requests approval, and can run a bedtime power action such as shutdown, sleep or lock once every session has gone idle.
+  zh: 会话结束、或需要你回答与授权时把 DSH 窗口带回前台；全部会话空闲到设定时长后，可执行关机、睡眠、锁屏等睡前电源动作。

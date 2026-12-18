@@ -2,6 +2,21 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.2 — 2026-12-18
+
+### 界面
+- 顶部状态摘要条：唤窗、守夜、最近事件一眼可见。
+- 页面拆成「回到 DSH 窗口」与「睡前电源」两张卡片，各带一句说明。
+- 布防守夜前先确认对话框，写清会睡 / 关 / 重启、多少分钟、是演练还是真实；测试唤醒同样先确认。
+- 日志区有数字角标与空态文案，每条按结果着色，可切换「只看问题」。
+- 首屏与操作中有骨架占位，不再白屏；错误块补一句可操作提示。
+
+### 发布物料
+- `screenshots.json` 加 `assets/` 下三张截图：市场详情页与 README 首屏都有图。
+- 新增英文版 `README.en.md`，中文页顶部加 `English | 中文` 切换。
+- `package.json` 补 `engines.dsh`（显式写预发布分支，见 README「兼容性」）与 `files` 里的截图、英文文档。
+- `contrib/awesome-dsh-plugin.yml`：给 awesome-dsh-plugin 收录 PR 用的条目草稿。
+
 ## 1.0.1 — 2026-12-18
 
 修公开发布后暴露的三处粗糙点，功能与 1.0.0 一致：

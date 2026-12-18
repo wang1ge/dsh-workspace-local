@@ -35,6 +35,26 @@ window.__ModuleLoader__.load({
       'meta.heading': '工作台自动化',
       'meta.sub': '会话自动返回 · 睡前关机',
       'features.title': '功能开关',
+      'card.return.title': '会话结束唤窗',
+      'card.return.sub': '会话跑完时把 DSH 窗口带到前台，并能顺带提示音、切回对话页。',
+      'card.sleep.title': '睡前电源动作',
+      'card.sleep.sub': '机器空闲到设定时长后执行关机/睡眠等动作；默认演练，不会真关机。',
+      'summary.return': '唤窗',
+      'summary.night': '守夜',
+      'summary.last': '最近事件',
+      'state.on': '开',
+      'state.off': '关',
+      'state.armed': '已武装',
+      'state.unarmed': '未武装',
+      'summary.none': '还没有事件',
+      'log.all': '全部',
+      'log.problems': '只看问题',
+      'log.empty': '还没有事件记录',
+      'confirm.arm': '确认武装守夜？空闲 {0} 分钟后将执行「{1}」{2}。',
+      'confirm.dry': '（当前是演练，不会真关机）',
+      'confirm.real': '（真实执行，会真的关机/睡眠）',
+      'confirm.testWake': '3 秒后会把 DSH 窗口抢到前台，确认继续？',
+      'error.hint': '如果刚装完或刚升级，先重启 DSH 或刷新页面；仍然不行就点「诊断」把结果发给我。',
       'feature.autoReturn': '会话结束自动返回 DSH',
       'feature.autoReturn.hint': '会话跑完时切回对话页、弹系统通知，并唤回 DSH 桌面窗口。',
       'feature.sleepTask': '睡前最后一个任务',
@@ -112,6 +132,26 @@ window.__ModuleLoader__.load({
       'meta.heading': 'Workspace Automation',
       'meta.sub': 'auto-return · sleep-time shutdown',
       'features.title': 'Features',
+      'card.return.title': 'Wake on session end',
+      'card.return.sub': 'Bring the DSH window to the front when a session finishes, with an optional chime and panel switch.',
+      'card.sleep.title': 'Bedtime power action',
+      'card.sleep.sub': 'Run the chosen power action after the machine is idle; dry-run by default, nothing is really shut down.',
+      'summary.return': 'Wake',
+      'summary.night': 'Watch',
+      'summary.last': 'Last event',
+      'state.on': 'on',
+      'state.off': 'off',
+      'state.armed': 'armed',
+      'state.unarmed': 'idle',
+      'summary.none': 'no events yet',
+      'log.all': 'All',
+      'log.problems': 'Problems only',
+      'log.empty': 'no events yet',
+      'confirm.arm': 'Arm the watch? After {0} idle minutes it will run "{1}"{2}.',
+      'confirm.dry': ' (dry run — nothing is shut down)',
+      'confirm.real': ' (for real — this shuts the machine down)',
+      'confirm.testWake': 'The DSH window will be pulled to the front in 3 seconds. Continue?',
+      'error.hint': 'If you just installed or upgraded, restart DSH or reload the page; if it still fails, press Diagnose and send me the output.',
       'feature.autoReturn': 'Return to DSH when sessions finish',
       'feature.autoReturn.hint': 'Switch back to the conversation, notify, and wake the DSH desktop window.',
       'feature.sleepTask': 'Last task before sleep',
@@ -512,7 +552,29 @@ window.__ModuleLoader__.load({
         '.dw-log .dw-entry{display:flex;gap:8px;line-height:1.5}',
         `.dw-log .dw-entry time{flex:0 0 auto;color:${TOKEN.fg2}}`,
         `.dw-error{color:${TOKEN.error};font-size:12px}`,
-        '@media (max-width:640px){.dw-root{padding:10px;gap:12px}}',
+        `.dw-error .dw-error-hint{display:block;margin-top:4px;color:${TOKEN.fg2}}`,
+        `.dw-sub{margin:-4px 0 10px;font-size:12px;line-height:1.5;color:${TOKEN.fg2}}`,
+        '.dw-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}',
+        `.dw-stat{border:1px solid ${TOKEN.border};border-radius:10px;padding:10px 12px;` +
+        ` background:${TOKEN.surface};display:flex;flex-direction:column;gap:4px;min-width:0}`,
+        `.dw-stat-label{font-size:12px;color:${TOKEN.fg2}}`,
+        '.dw-stat-value{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+        '.dw-stat.on .dw-stat-value{color:#2e7d32}',
+        '.dw-stat.warn .dw-stat-value{color:#b26a00}',
+        `.dw-stat.off .dw-stat-value{color:${TOKEN.fg2}}`,
+        '.dw-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}',
+        `.dw-chip{border:1px solid ${TOKEN.border2};background:transparent;color:${TOKEN.fg2};` +
+        ' border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer}',
+        `.dw-chip.on{background:${TOKEN.surface2};color:${TOKEN.fg}}`,
+        '.dw-log{min-height:96px}',
+        '.dw-entry.ok span{color:#2e7d32}',
+        '.dw-entry.warn span{color:#b26a00}',
+        `.dw-entry.bad span{color:${TOKEN.error}}`,
+        '.dw-skeleton{display:flex;flex-direction:column;gap:10px;padding:16px}',
+        `.dw-skeleton i{display:block;height:14px;border-radius:6px;background:${TOKEN.surface2};` +
+        ' animation:dw-pulse 1.2s ease-in-out infinite}',
+        '@keyframes dw-pulse{0%,100%{opacity:.45}50%{opacity:1}}',
+        '@media (max-width:640px){.dw-root{padding:10px;gap:12px}.dw-summary{grid-template-columns:1fr}}',
       ].join('');
       document.head.appendChild(style);
     }
@@ -633,14 +695,71 @@ window.__ModuleLoader__.load({
           h('button', { class: 'dw-btn danger', type: 'button', onClick: () => onAction({ type: 'cancelShutdown' }) }, translate('shutting.cancel', verb))));
     }
 
+    /** Coarse severity of a log line, for colouring and the "problems" filter. */
+    function classifyEntry(entry) {
+      const name = String((entry && entry.event) || '').toLowerCase();
+      if (/(fail|error|refus|denied|cloak|crash|offline)/.test(name)) return 'bad';
+      if (/(fire|shutdown|power|sleep|hibernate|snooze|arm|diagnose)/.test(name)) return 'warn';
+      if (/(woke|wake|return|attention|chime)/.test(name)) return 'ok';
+      return '';
+    }
+
+    /** Real side effects (focus theft, armed shutdown) ask once, with parameters. */
+    function confirmAction(message) {
+      if (typeof window === 'undefined' || typeof window.confirm !== 'function') return true;
+      try { return window.confirm(message) === true; } catch (issue) { return true; }
+    }
+
+    /** The one confirmation that matters: arming a real power action. */
+    function confirmArmed(settings) {
+      const sleepTask = (settings && settings.sleepTask) || {};
+      const verb = translate('power.' + (sleepTask.action || 'shutdown'));
+      const minutes = String(Number(sleepTask.graceMinutes) || 0);
+      const note = sleepTask.dryRun === false ? translate('confirm.real') : translate('confirm.dry');
+      return confirmAction(translate('confirm.arm', minutes, verb, note));
+    }
+
     function EventLog({ entries, onClear }) {
+      const [onlyProblems, setOnlyProblems] = useState(false);
+      const rows = (entries || [])
+        .filter(entry => !onlyProblems || classifyEntry(entry) === 'bad' || classifyEntry(entry) === 'warn')
+        .slice(0, 30);
       return h('div', { class: 'dw-card' },
         h('div', { class: 'dw-bar' },
           h('h3', null, translate('log.title')),
           h('button', { class: 'dw-btn', type: 'button', onClick: onClear }, translate('log.clear'))),
-        h('div', { class: 'dw-log' }, entries.slice(0, 30).map((entry, index) => h('div', { class: 'dw-entry', key: entry.at + '-' + index },
-          h('time', null, formatClock(entry.at)),
-          h('span', null, entry.event + (entry.detail ? ' — ' + entry.detail : ''))))));
+        h('div', { class: 'dw-chips' },
+          h('button', {
+            class: 'dw-chip' + (onlyProblems ? '' : ' on'), type: 'button',
+            onClick: () => setOnlyProblems(false),
+          }, translate('log.all')),
+          h('button', {
+            class: 'dw-chip' + (onlyProblems ? ' on' : ''), type: 'button',
+            onClick: () => setOnlyProblems(true),
+          }, translate('log.problems'))),
+        h('div', { class: 'dw-log' }, rows.length === 0
+          ? h('div', { class: 'dw-hint' }, translate('log.empty'))
+          : rows.map((entry, index) => h('div', { class: 'dw-entry ' + classifyEntry(entry), key: entry.at + '-' + index },
+            h('time', null, formatClock(entry.at)),
+            h('span', null, entry.event + (entry.detail ? ' — ' + entry.detail : ''))))));
+    }
+
+    /** Three tiles: is the wake on, is the watch armed, what happened last. */
+    function StatusStrip({ settings, watchdog, entries }) {
+      const returnOn = settings.features.autoReturn !== false
+        && (settings.autoReturn.wakeWindow !== false || settings.autoReturn.wakeOnPrompt !== false);
+      const sleepOn = settings.features.sleepTask !== false;
+      const armed = Boolean(watchdog && watchdog.armed === true);
+      const last = Array.isArray(entries) && entries.length ? entries[0] : null;
+      const stat = (key, labelKey, value, tone) => h('div', { class: 'dw-stat ' + tone, key },
+        h('span', { class: 'dw-stat-label' }, translate(labelKey)),
+        h('span', { class: 'dw-stat-value' }, value));
+      return h('div', { class: 'dw-summary' },
+        stat('r', 'summary.return', returnOn ? translate('state.on') : translate('state.off'), returnOn ? 'on' : 'off'),
+        stat('n', 'summary.night', sleepOn ? (armed ? translate('state.armed') : translate('state.unarmed')) : translate('state.off'),
+          sleepOn ? (armed ? 'on' : 'warn') : 'off'),
+        stat('l', 'summary.last', last ? formatClock(last.at) + ' · ' + last.event : translate('summary.none'),
+          last ? (classifyEntry(last) || 'off') : 'off'));
     }
 
     // ── floating power card ───────────────────────────────────────────────
@@ -823,7 +942,10 @@ window.__ModuleLoader__.load({
             settings: state.settings,
             nowMs: now,
             compact: true,
-            onAction: action => { void actLive(action); },
+            onAction: action => {
+              if (action && action.type === 'armShutdown' && !confirmArmed(state.settings)) return;
+              void actLive(action);
+            },
           })));
     }
 
@@ -901,7 +1023,18 @@ window.__ModuleLoader__.load({
         };
       }, [refresh]);
 
-      if (state === null) return h('div', { class: 'dw-root' }, h('p', null, error || '…'));
+      if (state === null) {
+        // Skeleton instead of a bare "…": the first snapshot can be a second
+        // away on a cold profile, and a blank page reads as "the plugin is
+        // broken". On failure, the hint says what to try before reporting.
+        return h('div', { class: 'dw-root' },
+          h('div', { class: 'dw-head' },
+            h('h2', null, translate('meta.heading')),
+            h('p', null, translate('meta.sub'))),
+          error ? h('div', { class: 'dw-error' }, error,
+            h('span', { class: 'dw-error-hint' }, translate('error.hint'))) : null,
+          h('div', { class: 'dw-skeleton' }, h('i'), h('i'), h('i')));
+      }
       const settings = state.settings;
       const patchFeature = (key, value) => runAction({ type: 'setSettings', settings: { features: { [key]: value } } }).catch(() => {});
       const patchAuto = (key, value) => {
@@ -915,17 +1048,28 @@ window.__ModuleLoader__.load({
       const wake = settings.wake ?? { method: 'auto', titleSuffix: 'DeepSeek Harness', flash: false };
       const patchNight = value => runAction({ type: 'setSettings', settings: { night: { preventIdleSleep: value } } }).catch(() => {});
 
+      // Side-effecting actions ask once and echo their parameters, so "武装"
+      // cannot arm a real shutdown by a stray click on a touchpad.
+      const guarded = action => {
+        const type = action && action.type;
+        if (type === 'armShutdown' && !confirmArmed(settings)) return Promise.resolve({ cancelled: true });
+        return runAction(action);
+      };
+
       return h('div', { class: 'dw-root' },
         h('div', { class: 'dw-head' },
           h('h2', null, translate('meta.heading')),
           h('p', null, translate('meta.sub'))),
-        error ? h('div', { class: 'dw-error' }, error) : null,
+        error ? h('div', { class: 'dw-error' }, error,
+          h('span', { class: 'dw-error-hint' }, translate('error.hint'))) : null,
+        h(StatusStrip, { settings, watchdog: state.watchdog, entries: state.log }),
         // must be an ELEMENT, not ShutdownBar(): it owns hooks (the 1 s ticker),
         // and calling it inline changes this render's hook count once state
         // arrives — React then throws and unmounts the whole GUI (blank page).
-        h(PowerBar, { watchdog: state.watchdog, settings, nowMs: state.serverTime, onAction: a => runAction(a).catch(() => {}) }),
+        h(PowerBar, { watchdog: state.watchdog, settings, nowMs: state.serverTime, onAction: a => guarded(a).catch(() => {}) }),
         h('div', { class: 'dw-card' },
-          h('h3', null, translate('features.title')),
+          h('h3', null, translate('card.return.title')),
+          h('p', { class: 'dw-sub' }, translate('card.return.sub')),
           h(ToggleRow, {
             labelKey: 'feature.autoReturn', hintKey: 'feature.autoReturn.hint',
             on: settings.features.autoReturn, onChange: v => patchFeature('autoReturn', v),
@@ -972,6 +1116,7 @@ window.__ModuleLoader__.load({
                   // Clicking here means the app is already in front, so a wake
                   // would trivially report "already in front". Ask the host to
                   // wait a few seconds so the user can switch away first.
+                  if (!confirmAction(translate('confirm.testWake'))) return;
                   setError(translate('wake.testPending'));
                   runAction({ type: 'testWake', delayMs: 3000 }).then(result => {
                     // Show what the wake actually did, not just a green light.
@@ -1003,7 +1148,10 @@ window.__ModuleLoader__.load({
                 class: 'dw-input', readOnly: true, rows: 10,
                 value: diagnosis, spellcheck: false,
               })) : null,
-          ] : null),
+          ] : null)),
+        h('div', { class: 'dw-card' },
+          h('h3', null, translate('card.sleep.title')),
+          h('p', { class: 'dw-sub' }, translate('card.sleep.sub')),
           h(ToggleRow, {
             labelKey: 'feature.sleepTask', hintKey: 'feature.sleepTask.hint',
             on: settings.features.sleepTask, onChange: v => patchFeature('sleepTask', v),

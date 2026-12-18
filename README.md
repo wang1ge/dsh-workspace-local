@@ -3,11 +3,15 @@
 [![CI](https://github.com/wang1ge/dsh-workspace-local/actions/workflows/ci.yml/badge.svg)](https://github.com/wang1ge/dsh-workspace-local/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+[English](README.en.md) | 中文
+
 DSH 插件：给「人在白班、机器上夜班」的工作流补两块能力。两项功能各自独立开关，页面在侧栏「工作台」。
+
+![工作台页面：顶部状态摘要，唤窗与睡前电源两张卡片，底部带筛选的事件日志](assets/shot-page.png)
 
 ## 安装
 
-要求：Windows（宿主机侧的唤窗与电源动作依赖 Win32）+ 带 `dsh plugin` 命令的 DSH。
+要求：Windows（宿主机侧的唤窗与电源动作依赖 Win32）+ DSH 0.2.1 及以上（`engines.dsh` 声明的范围）。
 
 ### 从 GitHub 安装（推荐）
 
@@ -24,7 +28,7 @@ dsh plugin --profile web add github:wang1ge/dsh-workspace-local
 ```
 
 - 也接受完整地址：`https://github.com/wang1ge/dsh-workspace-local`、`git+https://github.com/wang1ge/dsh-workspace-local.git`。
-- 要固定到某个分支 / 标签 / 提交，按 pnpm 的写法加 `#<ref>`，例如 `github:wang1ge/dsh-workspace-local#v1.0.1`。
+- 要固定到某个分支 / 标签 / 提交，按 pnpm 的写法加 `#<ref>`，例如 `github:wang1ge/dsh-workspace-local#v1.0.2`。
 - 首次安装需要能访问 github.com；网络不通时插件页会提示「无法访问 GitHub」并给出「改用国内镜像」，也可以走下面的本地方式。
 - 安装成功后默认启用；如果侧栏没有出现「工作台」，重启一次 DSH。
 
@@ -210,6 +214,8 @@ git push origin --tags
 git tag -a v1.0.1 -m "1.0.1"
 git push --follow-tags
 ```
+
+嫌手工步骤琐碎的话，用 `publish-workspace-plugin.ps1`（放在 `~/.dsh` 下即可）：它先核对 `version`、tag 与 HEAD 一致，跑全量测试和 `npm pack --dry-run`，列出待推送的提交，再问一次 `推送? (y/N)`，然后推送分支和 tag；如果设置了 `GH_TOKEN`，会顺手建 Release。先加 `-DryRun` 可以只看不动。脚本用的 UTF-8 必须带 BOM，否则 PowerShell 5.1 会把中文读成乱码并报语法错。
 
 `.github/workflows/ci.yml` 会在 Windows 上跑 Node 22.19 与 24 的全量测试，再用 `npm pack --dry-run` 校验打包清单——发布前 CI 绿了再打 tag。
 
