@@ -2,6 +2,11 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 1.0.3 — 2026-12-18
+
+### 修复
+- 「取消后重挂到次日 08:00」的用例把期望值钉死在 `+08:00`，在 UTC 的 GitHub Actions runner 上差 8 小时，CI 因此报红。改为断言本地墙钟（08:00 整）与不超过 24 小时的间隔，任何时区都成立。
+
 ## 1.0.2 — 2026-12-18
 
 ### 界面

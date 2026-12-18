@@ -35,7 +35,7 @@ Or from a terminal (`--profile web` is the usual Web GUI profile):
 dsh plugin --profile web add github:wang1ge/dsh-workspace-local
 ```
 
-Pin a release with `#v1.0.2` (or any branch, tag or commit). A local checkout also works: give the plugin manager the absolute path of this directory.
+Pin a release with `#v1.0.3` (or any branch, tag or commit). A local checkout also works: give the plugin manager the absolute path of this directory.
 
 ## Settings worth knowing
 

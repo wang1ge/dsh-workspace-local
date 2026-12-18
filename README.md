@@ -28,7 +28,7 @@ dsh plugin --profile web add github:wang1ge/dsh-workspace-local
 ```
 
 - 也接受完整地址：`https://github.com/wang1ge/dsh-workspace-local`、`git+https://github.com/wang1ge/dsh-workspace-local.git`。
-- 要固定到某个分支 / 标签 / 提交，按 pnpm 的写法加 `#<ref>`，例如 `github:wang1ge/dsh-workspace-local#v1.0.2`。
+- 要固定到某个分支 / 标签 / 提交，按 pnpm 的写法加 `#<ref>`，例如 `github:wang1ge/dsh-workspace-local#v1.0.3`。
 - 首次安装需要能访问 github.com；网络不通时插件页会提示「无法访问 GitHub」并给出「改用国内镜像」，也可以走下面的本地方式。
 - 安装成功后默认启用；如果侧栏没有出现「工作台」，重启一次 DSH。
 

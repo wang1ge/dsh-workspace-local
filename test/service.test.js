@@ -364,11 +364,17 @@ test('testWake honours a delay so the user can move focus away first', async () 
 })
 
 test('cancelShutdown re-arms at the next 08:00 instead of snoozing for a year', () => {
-  const { service } = makeService()
+  const { service, now } = makeService()
   service.apply({ type: 'setSettings', settings: { features: { sleepTask: true } } })
   const result = service.apply({ type: 'cancelShutdown' })
   assert.equal(result.ok, true)
-  assert.equal(result.until, Date.parse('2026-11-14T08:00:00+08:00'))
+  // 08:00 是本地墙钟目标，断言墙钟而不是写死某个时区的时间戳：
+  // 之前钉死 +08:00，在 UTC 的 CI runner 上会差 8 小时（GitHub Actions 就是这么红的）。
+  const until = new Date(result.until)
+  assert.equal(until.getHours(), 8, `re-armed at ${until.toString()}, not 08:00 local`)
+  assert.equal(until.getMinutes(), 0)
+  const gap = result.until - now()
+  assert.ok(gap > 0 && gap <= 24 * 3600_000, `re-armed in ${gap}ms instead of the coming morning`)
   assert.equal(service.watchdog.phase, PHASES.SNOOZED)
   assert.ok(service.logFile.value.entries.some(entry => entry.event === 'shutdown-cancelled'))
 })
